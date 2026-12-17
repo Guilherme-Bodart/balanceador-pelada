@@ -145,20 +145,30 @@ export const Header: React.FC<HeaderProps> = ({
                   setIsAccountMenuOpen((v) => !v);
                   setIsPeladaMenuOpen(false);
                 }}
-                className="relative flex items-center gap-2 bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 rounded-full pl-1.5 pr-2.5 py-1 transition-colors shadow-sm"
+                className="group relative flex items-center gap-2.5 rounded-full py-0.5 pl-2 pr-0.5 transition-opacity hover:opacity-95 focus:outline-none"
+                title="Abrir menu da conta"
               >
-                <PlayerAvatar
-                  name={user.displayName}
-                  photoUrl={user.photoUrl}
-                  size="xs"
-                />
-                <span className="text-xs font-bold text-slate-200 max-w-[90px] sm:max-w-[120px] truncate">
-                  @{user.username}
-                </span>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
-                {hasNotifications && (
-                  <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-amber-400 border-2 border-slate-950 animate-pulse" />
-                )}
+                <div className="text-right leading-tight min-w-0">
+                  <span className="block text-xs sm:text-sm font-bold text-white group-hover:text-emerald-300 transition-colors truncate max-w-[110px] sm:max-w-[150px]">
+                    {user.displayName}
+                  </span>
+                  <span className="block text-[10px] sm:text-[11px] text-slate-400 font-mono truncate max-w-[110px] sm:max-w-[150px]">
+                    @{user.username}
+                  </span>
+                </div>
+
+                <div className="relative shrink-0">
+                  <PlayerAvatar
+                    name={user.displayName}
+                    photoUrl={user.photoUrl}
+                    size="header"
+                    shape="circle"
+                    className="rounded-full ring-2 ring-emerald-500/40 group-hover:ring-emerald-400 transition-all shadow-md"
+                  />
+                  {hasNotifications && (
+                    <span className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-amber-400 border-2 border-slate-950 animate-pulse" />
+                  )}
+                </div>
               </button>
 
               {isAccountMenuOpen && (

@@ -4,7 +4,8 @@ import { ShieldAlert } from 'lucide-react';
 interface PlayerAvatarProps {
   name: string;
   photoUrl?: string | null;
-  size?: 'xs' | 'sm' | 'md' | 'lg';
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'header';
+  shape?: 'rounded' | 'circle';
   isGoalkeeper?: boolean;
   className?: string;
 }
@@ -13,6 +14,7 @@ export const PlayerAvatar: React.FC<PlayerAvatarProps> = ({
   name,
   photoUrl,
   size = 'md',
+  shape = 'rounded',
   isGoalkeeper = false,
   className = '',
 }) => {
@@ -23,11 +25,22 @@ export const PlayerAvatar: React.FC<PlayerAvatarProps> = ({
   }, [photoUrl]);
 
   const sizeClasses = {
-    xs: 'w-6 h-6 min-w-[24px] min-h-[24px] max-w-[24px] max-h-[24px] rounded-md text-[10px]',
-    sm: 'w-8 h-8 min-w-[32px] min-h-[32px] max-w-[32px] max-h-[32px] rounded-xl text-xs',
-    md: 'w-12 h-12 min-w-[48px] min-h-[48px] max-w-[48px] max-h-[48px] rounded-2xl text-sm font-black',
-    lg: 'w-14 h-14 min-w-[56px] min-h-[56px] max-w-[56px] max-h-[56px] rounded-2xl text-base font-black',
+    xs: 'w-6 h-6 min-w-[24px] min-h-[24px] max-w-[24px] max-h-[24px] text-[10px]',
+    sm: 'w-8 h-8 min-w-[32px] min-h-[32px] max-w-[32px] max-h-[32px] text-xs',
+    md: 'w-12 h-12 min-w-[48px] min-h-[48px] max-w-[48px] max-h-[48px] text-sm font-black',
+    lg: 'w-14 h-14 min-w-[56px] min-h-[56px] max-w-[56px] max-h-[56px] text-base font-black',
+    header: 'w-10 h-10 sm:w-11 sm:h-11 text-sm font-black',
   };
+
+  const radiusClasses = {
+    xs: 'rounded-md',
+    sm: 'rounded-xl',
+    md: 'rounded-2xl',
+    lg: 'rounded-2xl',
+    header: 'rounded-full',
+  };
+
+  const appliedRadius = shape === 'circle' ? 'rounded-full' : radiusClasses[size];
 
   const getInitials = (str: string) => {
     if (!str) return '??';
@@ -43,7 +56,7 @@ export const PlayerAvatar: React.FC<PlayerAvatarProps> = ({
   return (
     <div className={`relative shrink-0 select-none ${className}`}>
       <div
-        className={`${sizeClasses[size]} aspect-square overflow-hidden bg-slate-800 border border-slate-700/80 flex items-center justify-center shadow-inner`}
+        className={`${sizeClasses[size]} ${appliedRadius} aspect-square overflow-hidden bg-slate-800 border border-slate-700/80 flex items-center justify-center shadow-inner`}
       >
         {showImage ? (
           <img
