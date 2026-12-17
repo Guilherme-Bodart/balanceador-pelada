@@ -45,6 +45,7 @@ export const ManagePeladaModal: React.FC<ManagePeladaModalProps> = ({
   // Config
   const [nameInput, setNameInput] = useState('');
   const [descInput, setDescInput] = useState('');
+  const [whatsappGroupInput, setWhatsappGroupInput] = useState('');
   const [requireApproval, setRequireApproval] = useState(false);
   const [copiedType, setCopiedType] = useState<'code' | 'link' | null>(null);
 
@@ -70,6 +71,7 @@ export const ManagePeladaModal: React.FC<ManagePeladaModalProps> = ({
       setDetails(data);
       setNameInput(data.name);
       setDescInput(data.description || '');
+      setWhatsappGroupInput(data.whatsappGroupUrl || '');
       setRequireApproval(data.requireApproval);
     } catch (err: any) {
       setFeedback({ type: 'err', text: err.message || 'Erro ao carregar dados da pelada.' });
@@ -123,6 +125,7 @@ export const ManagePeladaModal: React.FC<ManagePeladaModalProps> = ({
       await peladaService.update(activePelada.id, {
         name: nameInput,
         description: descInput,
+        whatsappGroupUrl: whatsappGroupInput.trim() || null,
         requireApproval,
       });
       setFeedback({ type: 'ok', text: 'Configurações atualizadas!' });
@@ -457,6 +460,18 @@ export const ManagePeladaModal: React.FC<ManagePeladaModalProps> = ({
                 placeholder="Descrição opcional"
                 className="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-3.5 py-2 text-xs text-white"
               />
+              <div>
+                <label className="text-[11px] font-semibold text-slate-300 block mb-1">
+                  Link do Grupo do WhatsApp (opcional)
+                </label>
+                <input
+                  type="url"
+                  value={whatsappGroupInput}
+                  onChange={(e) => setWhatsappGroupInput(e.target.value)}
+                  placeholder="https://chat.whatsapp.com/..."
+                  className="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500"
+                />
+              </div>
               <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
                 <input
                   type="checkbox"

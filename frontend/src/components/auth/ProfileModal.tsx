@@ -23,6 +23,7 @@ import {
   ShieldAlert,
   KeyRound,
   User as UserIcon,
+  QrCode,
 } from 'lucide-react';
 
 interface ProfileModalProps {
@@ -46,6 +47,12 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   // Dados básicos
   const [displayName, setDisplayName] = useState('');
   const [position, setPosition] = useState<PlayerPosition>('FIELD');
+
+  // Pix & WhatsApp (opcional para Tesoureiro da Rodada)
+  const [pixKey, setPixKey] = useState('');
+  const [pixReceiverName, setPixReceiverName] = useState('');
+  const [pixCity, setPixCity] = useState('');
+  const [whatsappNumber, setWhatsappNumber] = useState('');
 
   // Avatar
   const [avatarMode, setAvatarMode] = useState<'KEEP' | 'UPLOAD' | 'POKEMON' | 'NONE'>('KEEP');
@@ -76,6 +83,10 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
       setTab('profile');
       setDisplayName(user.displayName);
       setPosition(myPlayer?.position || 'FIELD');
+      setPixKey(user.pixKey || '');
+      setPixReceiverName(user.pixReceiverName || '');
+      setPixCity(user.pixCity || '');
+      setWhatsappNumber(user.whatsappNumber || '');
       setAvatarMode('KEEP');
       setPreviewUrl(user.photoUrl);
       setUploadedBase64(null);
@@ -160,6 +171,10 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
       setIsSaving(true);
       const payload: UpdateProfilePayload = {
         displayName: displayName.trim(),
+        pixKey: pixKey.trim() || null,
+        pixReceiverName: pixReceiverName.trim() || null,
+        pixCity: pixCity.trim() || null,
+        whatsappNumber: whatsappNumber.trim() || null,
         avatarMode,
       };
 
@@ -438,6 +453,47 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                     );
                   })}
                 </div>
+              </div>
+            </div>
+
+            {/* Dados de Pix & WhatsApp (para quando for Tesoureiro da Rodada) */}
+            <div className="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-2.5">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-300">
+                <QrCode className="w-3.5 h-3.5" />
+                <span>Pix & WhatsApp (Opcional — Tesoureiro da Rodada)</span>
+              </div>
+              <p className="text-[10px] text-slate-400 leading-snug">
+                Preencha caso você às vezes receba o rateio da quadra. Quando for escolhido como Tesoureiro da semana, o QR Code Pix e o link do WhatsApp já saem prontos.
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  placeholder="Chave Pix (CPF, telefone, e-mail ou aleatória)"
+                  value={pixKey}
+                  onChange={(e) => setPixKey(e.target.value)}
+                  className="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+                />
+                <input
+                  type="text"
+                  placeholder="WhatsApp (ex: 11999999999)"
+                  value={whatsappNumber}
+                  onChange={(e) => setWhatsappNumber(e.target.value)}
+                  className="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+                />
+                <input
+                  type="text"
+                  placeholder="Nome no Pix (opcional)"
+                  value={pixReceiverName}
+                  onChange={(e) => setPixReceiverName(e.target.value)}
+                  className="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+                />
+                <input
+                  type="text"
+                  placeholder="Cidade (ex: Sao Paulo)"
+                  value={pixCity}
+                  onChange={(e) => setPixCity(e.target.value)}
+                  className="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+                />
               </div>
             </div>
 

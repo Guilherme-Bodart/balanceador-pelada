@@ -18,15 +18,20 @@ model User {
   avatarUrl          String?  // URL de Pokémon (null quando usa foto enviada em UserAvatar)
   avatarVersion      Int      @default(0)
   isSuperAdmin       Boolean  @default(false)
+  pixKey             String?
+  pixReceiverName    String?
+  pixCity            String?
+  whatsappNumber     String?
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 
-  avatar          UserAvatar?
-  memberships     PeladaMember[]
-  players         Player[]
-  givenRatings    Rating[]       @relation("RaterRatings")
-  sentInvites     PeladaInvite[] @relation("SentInvites")
-  receivedInvites PeladaInvite[] @relation("ReceivedInvites")
+  avatar           UserAvatar?
+  memberships      PeladaMember[]
+  players          Player[]
+  givenRatings     Rating[]       @relation("RaterRatings")
+  sentInvites      PeladaInvite[] @relation("SentInvites")
+  receivedInvites  PeladaInvite[] @relation("ReceivedInvites")
+  treasurerMatches Match[]        @relation("MatchTreasurer")
 
   @@map("users")
 }
@@ -44,18 +49,20 @@ model UserAvatar {
 }
 
 model Pelada {
-  id              String   @id @default(uuid())
-  name            String
-  description     String?
-  inviteCode      String   @unique
-  requireApproval Boolean  @default(false)
-  isLegacyDefault Boolean  @default(false)
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  id               String   @id @default(uuid())
+  name             String
+  description      String?
+  inviteCode       String   @unique
+  requireApproval  Boolean  @default(false)
+  isLegacyDefault  Boolean  @default(false)
+  whatsappGroupUrl String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
   members PeladaMember[]
   players Player[]
   invites PeladaInvite[]
+  matches Match[]
 
   @@map("peladas")
 }
@@ -105,6 +112,7 @@ model Player {
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
   ratings            Rating[]
+  matchAttendances   MatchAttendance[]
 
   @@unique([peladaId, userId])
   @@map("players")
@@ -123,4 +131,50 @@ model Rating {
 
   @@unique([playerId, type, raterUserId])
   @@map("ratings")
+}
+
+model Match {
+  id                String            @id @default(uuid())
+  peladaId          String
+  pelada            Pelada            @relation(fields: [peladaId], references: [id], onDelete: Cascade)
+  title             String
+  scheduledAt       DateTime?
+  location          String?
+  minPlayers        Int               @default(10)
+  maxPlayers        Int               @default(14)
+  status            String            @default("OPEN") // "OPEN" | "DRAWN" | "FINISHED"
+  drawnTeamsJson    Json?
+  totalCostCents    Int               @default(0)
+  exemptGoalkeepers Boolean           @default(true)
+  treasurerUserId   String?
+  treasurerUser     User?             @relation("MatchTreasurer", fields: [treasurerUserId], references: [id], onDelete: SetNull)
+  treasurerPixKey   String?
+  treasurerName     String?
+  treasurerCity     String?
+  treasurerWhatsapp String?
+  createdByUserId   String?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  attendances       MatchAttendance[]
+
+  @@map("matches")
+}
+
+model MatchAttendance {
+  id                String    @id @default(uuid())
+  matchId           String
+  match             Match     @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  playerId          String
+  player            Player    @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  attendanceStatus  String    @default("CONFIRMED") // "CONFIRMED" | "WAITLIST" | "DECLINED"
+  confirmedAt       DateTime?
+  isExempt          Boolean   @default(false)
+  paymentStatus     String    @default("PENDING") // "PENDING" | "CLAIMED_PAID" | "CONFIRMED_PAID"
+  paidAt            DateTime?
+  confirmedByUserId String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@unique([matchId, playerId])
+  @@map("match_attendances")
 }

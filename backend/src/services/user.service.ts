@@ -14,6 +14,10 @@ export interface UpdateProfileInput {
   displayName?: string;
   securityQuestion?: string;
   securityAnswer?: string;
+  pixKey?: string | null;
+  pixReceiverName?: string | null;
+  pixCity?: string | null;
+  whatsappNumber?: string | null;
   avatarMode?: 'KEEP' | 'UPLOAD' | 'POKEMON' | 'NONE';
   imageBase64?: string;
   mimeType?: string;
@@ -96,6 +100,10 @@ export class UserService {
       displayName?: string;
       securityQuestion?: string;
       securityAnswerHash?: string;
+      pixKey?: string | null;
+      pixReceiverName?: string | null;
+      pixCity?: string | null;
+      whatsappNumber?: string | null;
       avatarUrl?: string | null;
       avatarVersion?: { increment: number };
     } = {};
@@ -106,6 +114,22 @@ export class UserService {
         throw new AppError('O nome de exibição deve ter entre 2 e 40 caracteres.', 400);
       }
       updateData.displayName = cleanName;
+    }
+
+    if (input.pixKey !== undefined) {
+      updateData.pixKey = input.pixKey ? input.pixKey.trim().slice(0, 120) : null;
+    }
+    if (input.pixReceiverName !== undefined) {
+      updateData.pixReceiverName = input.pixReceiverName
+        ? input.pixReceiverName.trim().slice(0, 60)
+        : null;
+    }
+    if (input.pixCity !== undefined) {
+      updateData.pixCity = input.pixCity ? input.pixCity.trim().slice(0, 40) : null;
+    }
+    if (input.whatsappNumber !== undefined) {
+      const digits = (input.whatsappNumber || '').replace(/\D/g, '').slice(0, 20);
+      updateData.whatsappNumber = digits || null;
     }
 
     if (input.securityQuestion !== undefined || input.securityAnswer !== undefined) {
@@ -215,6 +239,10 @@ export class UserService {
       avatarUrl: updated.avatarUrl,
       securityQuestion: updated.securityQuestion,
       isSuperAdmin: updated.isSuperAdmin,
+      pixKey: updated.pixKey ?? null,
+      pixReceiverName: updated.pixReceiverName ?? null,
+      pixCity: updated.pixCity ?? null,
+      whatsappNumber: updated.whatsappNumber ?? null,
       createdAt: updated.createdAt,
     };
   }

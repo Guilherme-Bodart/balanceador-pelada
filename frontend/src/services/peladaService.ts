@@ -38,7 +38,12 @@ export const peladaService = {
 
   async update(
     peladaId: string,
-    payload: { name?: string; description?: string | null; requireApproval?: boolean }
+    payload: {
+      name?: string;
+      description?: string | null;
+      requireApproval?: boolean;
+      whatsappGroupUrl?: string | null;
+    }
   ): Promise<void> {
     await api.put(`/peladas/${peladaId}`, payload);
   },

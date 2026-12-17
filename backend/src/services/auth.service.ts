@@ -47,6 +47,10 @@ export class AuthService {
     avatarVersion: number;
     securityQuestion: string;
     isSuperAdmin: boolean;
+    pixKey?: string | null;
+    pixReceiverName?: string | null;
+    pixCity?: string | null;
+    whatsappNumber?: string | null;
     createdAt: Date;
     avatar?: { id: string } | null;
   }) {
@@ -60,6 +64,10 @@ export class AuthService {
       avatarUrl: user.avatarUrl,
       securityQuestion: user.securityQuestion,
       isSuperAdmin: user.isSuperAdmin,
+      pixKey: user.pixKey ?? null,
+      pixReceiverName: user.pixReceiverName ?? null,
+      pixCity: user.pixCity ?? null,
+      whatsappNumber: user.whatsappNumber ?? null,
       createdAt: user.createdAt,
     };
   }

@@ -16,7 +16,7 @@ import { BottomNav, TabType } from './components/common/BottomNav';
 import { StadiumBackground } from './components/ui/StadiumBackground';
 import { LandingPage } from './pages/LandingPage';
 import { PlayersPage } from './pages/PlayersPage';
-import { DrawPage } from './pages/DrawPage';
+import { MatchPage } from './pages/MatchPage';
 import { RulesPage } from './pages/RulesPage';
 import { NoPeladaScreen } from './components/peladas/NoPeladaScreen';
 import { ClaimPlayerScreen } from './components/peladas/ClaimPlayerScreen';
@@ -264,16 +264,17 @@ const AuthenticatedApp: React.FC = () => {
             )}
 
             {activeTab === 'draw' && (
-              <DrawPage
+              <MatchPage
+                pelada={activePelada}
                 players={players}
                 selectedPlayerIds={selectedPlayerIds}
                 onToggleSelect={handleToggleSelect}
                 onSelectAll={handleSelectAll}
                 onDeselectAll={handleDeselectAll}
-                onDraw={handleDraw}
-                drawResult={drawResult}
-                onResetDraw={handleResetDraw}
-                isLoading={isDrawing}
+                onQuickDraw={handleDraw}
+                quickDrawResult={drawResult}
+                onResetQuickDraw={handleResetDraw}
+                isQuickDrawing={isDrawing}
               />
             )}
 

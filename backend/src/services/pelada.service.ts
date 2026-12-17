@@ -146,6 +146,7 @@ export class PeladaService {
         description: m.pelada.description,
         isLegacyDefault: m.pelada.isLegacyDefault,
         requireApproval: m.pelada.requireApproval,
+        whatsappGroupUrl: m.pelada.whatsappGroupUrl ?? null,
         inviteCode: m.role === 'ADMIN' ? m.pelada.inviteCode : null,
         myRole: m.role as PeladaRole,
         myStatus: m.status,
@@ -182,6 +183,7 @@ export class PeladaService {
       name: string;
       description?: string;
       requireApproval?: boolean;
+      whatsappGroupUrl?: string;
       createOwnPlayer?: boolean;
       position?: PlayerPosition;
     }
@@ -202,6 +204,7 @@ export class PeladaService {
           description: input.description?.trim() || null,
           inviteCode,
           requireApproval: Boolean(input.requireApproval),
+          whatsappGroupUrl: input.whatsappGroupUrl?.trim() || null,
           isLegacyDefault: false,
         },
       });
@@ -331,6 +334,7 @@ export class PeladaService {
       name: pelada.name,
       description: pelada.description,
       requireApproval: pelada.requireApproval,
+      whatsappGroupUrl: pelada.whatsappGroupUrl ?? null,
       isLegacyDefault: pelada.isLegacyDefault,
       inviteCode: isAdmin ? pelada.inviteCode : null,
       myRole: membership.role as PeladaRole,
@@ -343,11 +347,21 @@ export class PeladaService {
   public async updatePelada(
     peladaId: string,
     userId: string,
-    input: { name?: string; description?: string | null; requireApproval?: boolean }
+    input: {
+      name?: string;
+      description?: string | null;
+      requireApproval?: boolean;
+      whatsappGroupUrl?: string | null;
+    }
   ) {
     await this.requireMembership(peladaId, userId, { requireAdmin: true });
 
-    const data: { name?: string; description?: string | null; requireApproval?: boolean } = {};
+    const data: {
+      name?: string;
+      description?: string | null;
+      requireApproval?: boolean;
+      whatsappGroupUrl?: string | null;
+    } = {};
     if (input.name !== undefined) {
       const clean = input.name.trim();
       if (clean.length < 2 || clean.length > 50) {
@@ -360,6 +374,13 @@ export class PeladaService {
     }
     if (input.requireApproval !== undefined) {
       data.requireApproval = Boolean(input.requireApproval);
+    }
+    if (input.whatsappGroupUrl !== undefined) {
+      const cleanUrl = (input.whatsappGroupUrl || '').trim();
+      if (cleanUrl && !/^https?:\/\//i.test(cleanUrl)) {
+        throw new AppError('O link do grupo do WhatsApp deve começar com https://', 400);
+      }
+      data.whatsappGroupUrl = cleanUrl || null;
     }
 
     return prisma.pelada.update({

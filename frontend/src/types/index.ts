@@ -1,6 +1,9 @@
 export type PlayerPosition = 'FIELD' | 'GOALKEEPER';
 export type PeladaRole = 'ADMIN' | 'MEMBER';
 export type MembershipStatus = 'ACTIVE' | 'PENDING';
+export type MatchStatus = 'OPEN' | 'DRAWN' | 'FINISHED';
+export type AttendanceStatus = 'CONFIRMED' | 'WAITLIST' | 'DECLINED';
+export type PaymentStatus = 'PENDING' | 'CLAIMED_PAID' | 'CONFIRMED_PAID';
 
 export interface AuthUser {
   id: string;
@@ -11,6 +14,10 @@ export interface AuthUser {
   avatarUrl: string | null;
   securityQuestion: string;
   isSuperAdmin: boolean;
+  pixKey: string | null;
+  pixReceiverName: string | null;
+  pixCity: string | null;
+  whatsappNumber: string | null;
   createdAt: string;
 }
 
@@ -20,6 +27,7 @@ export interface PeladaSummary {
   description: string | null;
   isLegacyDefault: boolean;
   requireApproval: boolean;
+  whatsappGroupUrl: string | null;
   inviteCode: string | null;
   myRole: PeladaRole;
   myStatus: MembershipStatus;
@@ -74,12 +82,94 @@ export interface PeladaDetail {
   name: string;
   description: string | null;
   requireApproval: boolean;
+  whatsappGroupUrl: string | null;
   isLegacyDefault: boolean;
   inviteCode: string | null;
   myRole: PeladaRole;
   members: PeladaMemberItem[];
   pendingMembers: PeladaPendingMember[];
   sentInvites: PeladaSentInvite[];
+}
+
+export interface MatchSummary {
+  id: string;
+  peladaId: string;
+  title: string;
+  scheduledAt: string | null;
+  location: string | null;
+  minPlayers: number;
+  maxPlayers: number;
+  status: MatchStatus;
+  totalCostCents: number;
+  exemptGoalkeepers: boolean;
+  treasurerUserId: string | null;
+  treasurerName: string | null;
+  confirmedCount: number;
+  waitlistCount: number;
+  payingCount: number;
+  paidCount: number;
+  claimedCount: number;
+  perPlayerCents: number;
+  hasDrawnTeams: boolean;
+  myAttendanceStatus: AttendanceStatus | null;
+  myPaymentStatus: PaymentStatus | null;
+  myIsExempt: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface MatchAttendanceItem {
+  id: string;
+  playerId: string;
+  attendanceStatus: AttendanceStatus;
+  confirmedAt: string | null;
+  isExempt: boolean;
+  paymentStatus: PaymentStatus;
+  paidAt: string | null;
+  confirmedByUserId: string | null;
+  player: Player;
+}
+
+export interface MatchTreasurerOption {
+  userId: string;
+  username: string;
+  displayName: string;
+  photoUrl: string | null;
+  isCustomPhoto: boolean;
+  hasPixConfigured: boolean;
+  pixKey: string | null;
+  pixReceiverName: string;
+  pixCity: string | null;
+  whatsappNumber: string | null;
+}
+
+export interface MatchDetail {
+  id: string;
+  peladaId: string;
+  title: string;
+  scheduledAt: string | null;
+  location: string | null;
+  minPlayers: number;
+  maxPlayers: number;
+  status: MatchStatus;
+  drawnTeams: DrawResponse | null;
+  totalCostCents: number;
+  exemptGoalkeepers: boolean;
+  treasurerUserId: string | null;
+  treasurerPixKey: string | null;
+  treasurerName: string | null;
+  treasurerCity: string | null;
+  treasurerWhatsapp: string | null;
+  payingCount: number;
+  perPlayerCents: number;
+  confirmed: MatchAttendanceItem[];
+  waitlist: MatchAttendanceItem[];
+  declined: MatchAttendanceItem[];
+  treasurerOptions: MatchTreasurerOption[];
+  canManageMatch: boolean;
+  canManagePayments: boolean;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface UserSearchResult {

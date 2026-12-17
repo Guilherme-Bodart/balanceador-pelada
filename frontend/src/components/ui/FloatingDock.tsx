@@ -1,5 +1,5 @@
 import React from 'react';
-import { Users, Shuffle, BookOpen } from 'lucide-react';
+import { Users, CalendarCheck, BookOpen } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 export type TabType = 'players' | 'draw' | 'rules';
@@ -17,7 +17,7 @@ export const FloatingDock: React.FC<FloatingDockProps> = ({
 }) => {
   const navItems: { id: TabType; label: string; icon: React.ReactNode }[] = [
     { id: 'players', label: 'Jogadores', icon: <Users className="w-5 h-5" /> },
-    { id: 'draw', label: 'Sorteio', icon: <Shuffle className="w-5 h-5" /> },
+    { id: 'draw', label: 'Partida', icon: <CalendarCheck className="w-5 h-5" /> },
     { id: 'rules', label: 'Regras', icon: <BookOpen className="w-5 h-5" /> },
   ];
 

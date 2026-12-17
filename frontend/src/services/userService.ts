@@ -5,6 +5,10 @@ export interface UpdateProfilePayload {
   displayName?: string;
   securityQuestion?: string;
   securityAnswer?: string;
+  pixKey?: string | null;
+  pixReceiverName?: string | null;
+  pixCity?: string | null;
+  whatsappNumber?: string | null;
   avatarMode?: 'KEEP' | 'UPLOAD' | 'POKEMON' | 'NONE';
   imageBase64?: string;
   mimeType?: string;

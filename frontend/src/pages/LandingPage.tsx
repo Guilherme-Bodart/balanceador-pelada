@@ -2,21 +2,22 @@ import React, { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { authService } from '../services/authService';
 import { Button } from '../components/common/Button';
+import { AntigravityBackground } from '../components/ui/AntigravityBackground';
 import {
   Trophy,
   Shield,
   Users,
-  Scale,
-  Sparkles,
+  Award,
+  EyeOff as EyeOffIcon,
   LogIn,
   UserPlus,
   KeyRound,
-  Lock,
   Ticket,
   ArrowLeft,
   CheckCircle2,
   Eye,
   EyeOff,
+  UserCheck,
 } from 'lucide-react';
 
 type AuthMode = 'login' | 'register' | 'forgot';
@@ -147,7 +148,9 @@ export const LandingPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-center px-4 py-8 sm:py-12 max-w-5xl mx-auto">
+    <>
+      <AntigravityBackground />
+      <div className="relative z-10 min-h-screen flex flex-col justify-center px-4 py-8 sm:py-12 max-w-5xl mx-auto">
       {/* Banner de Convite Detectado */}
       {pendingInviteCode && (
         <div className="mb-6 p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-200 flex items-center justify-center gap-2.5 text-xs sm:text-sm shadow-lg">
@@ -175,47 +178,47 @@ export const LandingPage: React.FC = () => {
           </h1>
 
           <p className="text-sm text-slate-300 leading-relaxed max-w-xl mx-auto lg:mx-0">
-            Cada grupo de futebol tem seu próprio elenco fechado por convite. A galera avalia uns aos outros (sem votar em si mesmo) e o algoritmo monta times justos automaticamente.
+            Cada grupo de futebol tem seu próprio elenco fechado por convite. A galera avalia uns aos outros e o algoritmo monta times justos automaticamente.
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 text-left">
             <div className="glass-panel rounded-2xl p-3.5 border border-slate-800/90 space-y-1">
               <div className="flex items-center gap-2 text-emerald-400 font-bold text-xs">
-                <Lock className="w-4 h-4" />
-                <span>Grupos por Convite</span>
+                <Users className="w-4 h-4" />
+                <span>Crie sua Pelada</span>
               </div>
               <p className="text-[11px] text-slate-400">
-                Só quem é convidado ou aprovado vê as notas, escudos e sorteios da pelada.
+                Monte seu grupo privado em segundos, convide os amigos e organize tudo em um só lugar.
               </p>
             </div>
 
             <div className="glass-panel rounded-2xl p-3.5 border border-slate-800/90 space-y-1">
               <div className="flex items-center gap-2 text-amber-400 font-bold text-xs">
-                <Scale className="w-4 h-4" />
-                <span>Skill (60%) + Físico (40%)</span>
+                <Award className="w-4 h-4" />
+                <span>Pontuação do Jogador</span>
               </div>
               <p className="text-[11px] text-slate-400">
-                Votos anônimos por ciclo que viram base na virada do mês e equilibram o Snake Draft.
+                Seja o craque do time, evolua seu Rank a cada rodada e mostre pra todo mundo.
               </p>
             </div>
 
             <div className="glass-panel rounded-2xl p-3.5 border border-slate-800/90 space-y-1">
               <div className="flex items-center gap-2 text-sky-400 font-bold text-xs">
-                <Users className="w-4 h-4" />
-                <span>Resgate de Histórico</span>
+                <UserCheck className="w-4 h-4" />
+                <span>Crie seu Perfil de Jogador</span>
               </div>
               <p className="text-[11px] text-slate-400">
-                Já jogava antes? Ao entrar na pelada você escolhe seu jogador e mantém todas as notas.
+                Personalize seu escudo, escolha sua posição e acompanhe sua evolução na pelada.
               </p>
             </div>
 
             <div className="glass-panel rounded-2xl p-3.5 border border-slate-800/90 space-y-1">
               <div className="flex items-center gap-2 text-purple-400 font-bold text-xs">
-                <Sparkles className="w-4 h-4" />
-                <span>Foto Real ou Pokémon</span>
+                <EyeOffIcon className="w-4 h-4" />
+                <span>Votação Anônima</span>
               </div>
               <p className="text-[11px] text-slate-400">
-                Envie uma foto sua (comprimida na hora) ou escolha entre 1.025 Pokémons para o seu escudo.
+                Dê a nota pros seus colegas sem treta — votos 100% sigilosos que equilibram o jogo.
               </p>
             </div>
           </div>
@@ -589,5 +592,6 @@ export const LandingPage: React.FC = () => {
         </div>
       </div>
     </div>
+    </>
   );
 };

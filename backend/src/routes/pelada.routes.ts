@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { PeladaController } from '../controllers/pelada.controller';
 import { requireAuth } from '../middlewares/auth';
 import { playerRoutes } from './player.routes';
+import { matchRoutes } from './match.routes';
 
 const router = Router();
 const controller = new PeladaController();
@@ -31,5 +32,8 @@ router.post('/:peladaId/players/:playerId/unclaim', controller.unclaimPlayer);
 
 // Jogadores da pelada
 router.use('/:peladaId/players', playerRoutes);
+
+// Partidas (Montar Pelada, Sorteio Salvo e Rateio/Pix)
+router.use('/:peladaId/matches', matchRoutes);
 
 export const peladaRoutes = router;
