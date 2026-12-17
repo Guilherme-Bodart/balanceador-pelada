@@ -8,6 +8,88 @@ generator client {
   provider = "prisma-client-js"
 }
 
+model User {
+  id                 String   @id @default(uuid())
+  username           String   @unique
+  displayName        String
+  passwordHash       String
+  securityQuestion   String
+  securityAnswerHash String
+  avatarUrl          String?  // URL de Pokémon (null quando usa foto enviada em UserAvatar)
+  avatarVersion      Int      @default(0)
+  isSuperAdmin       Boolean  @default(false)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  avatar          UserAvatar?
+  memberships     PeladaMember[]
+  players         Player[]
+  givenRatings    Rating[]       @relation("RaterRatings")
+  sentInvites     PeladaInvite[] @relation("SentInvites")
+  receivedInvites PeladaInvite[] @relation("ReceivedInvites")
+
+  @@map("users")
+}
+
+model UserAvatar {
+  id        String   @id @default(uuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  data      Bytes
+  mimeType  String
+  sizeBytes Int
+  updatedAt DateTime @updatedAt
+
+  @@map("user_avatars")
+}
+
+model Pelada {
+  id              String   @id @default(uuid())
+  name            String
+  description     String?
+  inviteCode      String   @unique
+  requireApproval Boolean  @default(false)
+  isLegacyDefault Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  members PeladaMember[]
+  players Player[]
+  invites PeladaInvite[]
+
+  @@map("peladas")
+}
+
+model PeladaMember {
+  id       String   @id @default(uuid())
+  peladaId String
+  pelada   Pelada   @relation(fields: [peladaId], references: [id], onDelete: Cascade)
+  userId   String
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role     String   @default("MEMBER") // "ADMIN" | "MEMBER"
+  status   String   @default("ACTIVE") // "ACTIVE" | "PENDING"
+  joinedAt DateTime @default(now())
+
+  @@unique([peladaId, userId])
+  @@map("pelada_members")
+}
+
+model PeladaInvite {
+  id              String   @id @default(uuid())
+  peladaId        String
+  pelada          Pelada   @relation(fields: [peladaId], references: [id], onDelete: Cascade)
+  invitedUserId   String
+  invitedUser     User     @relation("ReceivedInvites", fields: [invitedUserId], references: [id], onDelete: Cascade)
+  invitedByUserId String
+  invitedByUser   User     @relation("SentInvites", fields: [invitedByUserId], references: [id], onDelete: Cascade)
+  status          String   @default("PENDING") // "PENDING" | "ACCEPTED" | "DECLINED"
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([peladaId, invitedUserId])
+  @@map("pelada_invites")
+}
+
 model Player {
   id                 String   @id @default(uuid())
   name               String
@@ -16,20 +98,29 @@ model Player {
   physicalRating     Float    @default(0.0)     // Nota física base/atual
   baseSkillRating    Float    @default(0.0)     // Nota base de skill herdada do ciclo/mês anterior
   basePhysicalRating Float    @default(0.0)     // Nota base de físico herdada do ciclo/mês anterior
+  peladaId           String?
+  pelada             Pelada?  @relation(fields: [peladaId], references: [id], onDelete: Cascade)
+  userId             String?
+  user               User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
   ratings            Rating[]
 
+  @@unique([peladaId, userId])
   @@map("players")
 }
 
 model Rating {
-  id        String   @id @default(uuid())
-  value     Float    // Nota de 1.0 a 10.0
-  type      String   @default("SKILL") // "SKILL" ou "PHYSICAL"
-  playerId  String
-  player    Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
-  createdAt DateTime @default(now())
+  id          String   @id @default(uuid())
+  value       Float    // Nota de 1.0 a 10.0
+  type        String   @default("SKILL") // "SKILL" ou "PHYSICAL"
+  playerId    String
+  player      Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  raterUserId String?
+  raterUser   User?    @relation("RaterRatings", fields: [raterUserId], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now()) @updatedAt
 
+  @@unique([playerId, type, raterUserId])
   @@map("ratings")
 }

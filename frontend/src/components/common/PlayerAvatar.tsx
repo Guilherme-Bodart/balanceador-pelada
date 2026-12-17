@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ShieldAlert } from 'lucide-react';
 
 interface PlayerAvatarProps {
@@ -17,6 +17,10 @@ export const PlayerAvatar: React.FC<PlayerAvatarProps> = ({
   className = '',
 }) => {
   const [hasError, setHasError] = useState(false);
+
+  useEffect(() => {
+    setHasError(false);
+  }, [photoUrl]);
 
   const sizeClasses = {
     xs: 'w-6 h-6 min-w-[24px] min-h-[24px] max-w-[24px] max-h-[24px] rounded-md text-[10px]',

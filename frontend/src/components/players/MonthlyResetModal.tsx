@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Modal } from '../common/Modal';
 import { Button } from '../common/Button';
-import { RefreshCw, CheckCircle2, AlertTriangle, Sparkles, Lock, KeyRound } from 'lucide-react';
+import { RefreshCw, CheckCircle2, AlertTriangle, Sparkles, Shield } from 'lucide-react';
 
 interface MonthlyResetModalProps {
   isOpen: boolean;
@@ -16,14 +16,14 @@ export const MonthlyResetModal: React.FC<MonthlyResetModalProps> = ({
   onConfirmReset,
   totalPlayers,
 }) => {
-  const [password, setPassword] = useState('');
+  const [confirmed, setConfirmed] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successResult, setSuccessResult] = useState<string | null>(null);
 
   useEffect(() => {
     if (isOpen) {
-      setPassword('');
+      setConfirmed(false);
       setErrorMsg(null);
       setSuccessResult(null);
     }
@@ -31,12 +31,8 @@ export const MonthlyResetModal: React.FC<MonthlyResetModalProps> = ({
 
   const handleConfirm = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
+    if (!confirmed) return;
     setErrorMsg(null);
-
-    if (password.trim() !== '7337') {
-      setErrorMsg('Senha incorreta! Digite a senha master autorizada.');
-      return;
-    }
 
     try {
       setIsSubmitting(true);
@@ -78,10 +74,10 @@ export const MonthlyResetModal: React.FC<MonthlyResetModalProps> = ({
             </div>
             <ul className="space-y-1.5 list-disc list-inside text-[11px] text-slate-300">
               <li>
-                A <strong>média calculada de Skill (60%) e Físico (40%)</strong> neste mês se tornará a nova base inicial de cada atleta para o mês seguinte.
+                A <strong>média calculada de Skill (60%) e Físico (40%)</strong> neste mês se tornará a nova base inicial de cada atleta desta pelada para o mês seguinte.
               </li>
               <li>
-                Os votos individuais são zerados, liberando espaço para até <strong>{totalPlayers} novos votos</strong> de Skill e Físico por jogador no novo ciclo.
+                Os votos individuais desta pelada são zerados, liberando novo ciclo de avaliações entre os {totalPlayers} atletas.
               </li>
               <li>
                 O Rank e o equilíbrio continuam evoluindo mês a mês sem perder o histórico do atleta!
@@ -89,33 +85,30 @@ export const MonthlyResetModal: React.FC<MonthlyResetModalProps> = ({
             </ul>
           </div>
 
-          {/* Campo de Senha de Segurança */}
-          <div className="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-2">
-            <label className="text-xs font-bold text-white flex items-center gap-1.5">
-              <Lock className="w-3.5 h-3.5 text-purple-400" />
-              <span>Senha de Confirmação Master</span>
-            </label>
-            <div className="relative">
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => {
-                  setPassword(e.target.value);
-                  if (errorMsg) setErrorMsg(null);
-                }}
-                placeholder="Digite a senha master de autorização..."
-                autoFocus
-                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 font-mono tracking-widest"
-              />
-              <KeyRound className="w-4 h-4 text-slate-500 absolute right-3.5 top-3 pointer-events-none" />
-            </div>
-            {errorMsg && (
-              <p className="text-xs text-rose-400 font-medium flex items-center gap-1 pt-1">
-                <span>⚠️</span>
-                <span>{errorMsg}</span>
-              </p>
-            )}
-          </div>
+          <label className="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-start gap-2.5 cursor-pointer text-xs text-slate-200">
+            <input
+              type="checkbox"
+              checked={confirmed}
+              onChange={(e) => setConfirmed(e.target.checked)}
+              className="mt-0.5 rounded accent-purple-500"
+            />
+            <span>
+              <strong className="flex items-center gap-1 text-purple-300">
+                <Shield className="w-3.5 h-3.5" />
+                Confirmação do Administrador
+              </strong>
+              <span className="text-[11px] text-slate-400 block mt-0.5">
+                Entendo que os votos individuais deste ciclo serão consolidados e zerados para iniciar um novo mês.
+              </span>
+            </span>
+          </label>
+
+          {errorMsg && (
+            <p className="text-xs text-rose-400 font-medium flex items-center gap-1">
+              <span>⚠️</span>
+              <span>{errorMsg}</span>
+            </p>
+          )}
 
           <div className="flex gap-3 pt-2">
             <Button
@@ -132,7 +125,7 @@ export const MonthlyResetModal: React.FC<MonthlyResetModalProps> = ({
               variant="glow"
               className="flex-1"
               isLoading={isSubmitting}
-              disabled={!password}
+              disabled={!confirmed}
               leftIcon={<RefreshCw className="w-4 h-4" />}
               rightIcon={<Sparkles className="w-3.5 h-3.5" />}
             >

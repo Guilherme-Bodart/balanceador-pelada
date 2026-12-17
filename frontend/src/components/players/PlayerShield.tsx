@@ -14,6 +14,8 @@ export type PlayerShieldProps = {
   grade?: string;
   /** URL da foto do jogador */
   photoUrl?: string;
+  /** Indica se a foto é um upload real (para usar crop cover) */
+  isCustomPhoto?: boolean;
   /** Estatísticas exibidas na base do escudo */
   stats?: { label: string; value: string | number }[];
   /** Cor de destaque da borda (qualquer cor CSS, ex: "#f59e0b", "rgb(...)", etc.) */
@@ -44,6 +46,7 @@ export function PlayerShield({
   rating,
   grade,
   photoUrl,
+  isCustomPhoto = false,
   stats = [],
   accent = "#f59e0b",
   accentAlt,
@@ -57,6 +60,7 @@ export function PlayerShield({
   const finalAccentAlt = accentAlt ?? accent;
   const isUR = grade === "UR" || accent === "#ffffff" || accent.toLowerCase() === "#fff";
   const normalizedPhotoUrl = normalizePokemonPhotoUrl(photoUrl) || undefined;
+  const useCoverCrop = isCustomPhoto || Boolean(normalizedPhotoUrl && normalizedPhotoUrl.includes("/api/users/"));
 
   // Resolução de efeitos
   const hasGlow = glow || effect === "glow" || effect === "all";
@@ -211,12 +215,16 @@ export function PlayerShield({
       </div>
 
       {/* Foto */}
-      <div className="absolute right-[6%] top-[13%] z-10 h-[38%] w-[52%] overflow-hidden">
+      <div className="absolute right-[6%] top-[13%] z-10 h-[38%] w-[52%] overflow-hidden flex items-center justify-center">
         {normalizedPhotoUrl ? (
           <img
             src={normalizedPhotoUrl}
             alt={name}
-            className="h-full w-full object-contain object-bottom drop-shadow-md"
+            className={
+              useCoverCrop
+                ? "h-[88%] w-[88%] rounded-2xl object-cover object-center drop-shadow-md border border-white/15"
+                : "h-full w-full object-contain object-bottom drop-shadow-md"
+            }
             loading="lazy"
           />
         ) : (

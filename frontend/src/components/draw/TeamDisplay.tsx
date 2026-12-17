@@ -29,6 +29,7 @@ export const TeamDisplay: React.FC<TeamDisplayProps> = ({
         rating={player.overallRating}
         grade={rankInfo.rank}
         photoUrl={player.photoUrl || undefined}
+        isCustomPhoto={player.isCustomPhoto}
         accent={rankInfo.colorHex}
         accentAlt={rankInfo.borderHex}
         badge={isGk ? 'GOLEIRO' : undefined}

@@ -258,6 +258,7 @@ export const DrawPage: React.FC<DrawPageProps> = ({
                         rating={player.overallRating}
                         grade={rInfo.rank}
                         photoUrl={player.photoUrl || undefined}
+                        isCustomPhoto={player.isCustomPhoto}
                         accent={isSelected ? rInfo.colorHex : '#64748b'}
                         accentAlt={isSelected ? rInfo.borderHex : '#334155'}
                         borderWidth={5}

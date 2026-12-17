@@ -79,6 +79,8 @@ export const PlayerFormModal: React.FC<PlayerFormModalProps> = ({
     }
   }, [editingPlayer, isOpen]);
 
+  const isClaimedPlayer = Boolean(editingPlayer?.userId);
+
   // Verifica se uma URL já está em uso por outro atleta
   const isUrlInUse = (url: string) => {
     if (!url) return false;
@@ -91,7 +93,7 @@ export const PlayerFormModal: React.FC<PlayerFormModalProps> = ({
     setErrorMsg(null);
     if (!name.trim()) return;
 
-    if (photoUrl && isUrlInUse(photoUrl)) {
+    if (!isClaimedPlayer && photoUrl && isUrlInUse(photoUrl)) {
       setErrorMsg(
         "Este avatar/foto já está em uso por outro atleta. Escolha um diferente.",
       );
@@ -104,7 +106,7 @@ export const PlayerFormModal: React.FC<PlayerFormModalProps> = ({
         await onSavePlayer(
           {
             name: name.trim(),
-            photoUrl: photoUrl.trim() || undefined,
+            ...(isClaimedPlayer ? {} : { photoUrl: photoUrl.trim() || undefined }),
             position,
             physicalRating,
           },
@@ -227,7 +229,25 @@ export const PlayerFormModal: React.FC<PlayerFormModalProps> = ({
           </div>
         </div>
 
-        {/* Foto URL */}
+        {/* Foto URL / Pokémon (somente para jogadores avulsos; contas vinculadas editam no Meu Perfil) */}
+        {isClaimedPlayer ? (
+          <div className="p-3 rounded-2xl bg-slate-900/70 border border-slate-800 text-xs text-slate-300 flex items-center gap-3">
+            <PlayerAvatar
+              name={name || "Atleta"}
+              photoUrl={editingPlayer?.photoUrl}
+              size="md"
+              isGoalkeeper={position === "GOALKEEPER"}
+            />
+            <div>
+              <span className="font-bold text-white block">
+                Vinculado a @{editingPlayer?.claimedByUsername}
+              </span>
+              <span className="text-[11px] text-slate-400">
+                A foto ou Pokémon deste jogador é gerenciada diretamente na conta do atleta em "Meu Perfil".
+              </span>
+            </div>
+          </div>
+        ) : (
         <div>
           <label className="text-xs font-semibold text-slate-300 block mb-1.5">
             Foto / Avatar do Atleta
@@ -359,6 +379,7 @@ export const PlayerFormModal: React.FC<PlayerFormModalProps> = ({
             </div>
           </div>
         </div>
+        )}
 
         {/* Botões */}
         <div className="flex gap-3 pt-3">

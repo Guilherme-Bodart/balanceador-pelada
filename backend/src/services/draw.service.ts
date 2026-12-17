@@ -6,6 +6,7 @@ import {
   DrawResponseDTO,
 } from '../types';
 import { PlayerService } from './player.service';
+import { AppError } from '../utils/security';
 
 /**
  * DrawService - Responsável exclusivamente pelas regras de negócio
@@ -20,48 +21,45 @@ export class DrawService {
 
   private toPublic(player: PlayerInternal | null): PublicPlayerDTO | null {
     if (!player) return null;
-    return {
-      id: player.id,
-      name: player.name,
-      photoUrl: player.photoUrl,
-      position: player.position,
-      physicalRating: player.physicalRating,
-      basePhysicalRating: player.basePhysicalRating,
-      baseSkillRating: player.baseSkillRating,
-      skillRating: player.skillRating,
-      overallRating: player.overallRating,
-      skillRatingCount: player.skillRatingCount,
-      physicalRatingCount: player.physicalRatingCount,
-      ratingCount: player.ratingCount,
-      maxRatingsAllowed: player.maxRatingsAllowed,
-      createdAt: player.createdAt,
-      updatedAt: player.updatedAt,
-    };
+    const { ratings: _ignored, ...rest } = player;
+    return rest;
   }
 
   /**
-   * Executa o sorteio de times equilibrados a partir de TODOS os jogadores presentes.
-   * Todos os atletas selecionados entram no sorteio (distribuídos entre Time 1 e Time 2,
-   * incluindo os reservas de cada equipe).
+   * Executa o sorteio de times equilibrados a partir de TODOS os jogadores presentes na pelada.
    */
-  public async drawTeams(dto: DrawRequestDTO): Promise<DrawResponseDTO> {
-    const { playerIds } = dto;
+  public async drawTeams(dto: DrawRequestDTO, currentUserId?: string): Promise<DrawResponseDTO> {
+    const { peladaId, playerIds } = dto;
 
-    if (!playerIds || !Array.isArray(playerIds) || playerIds.length < 2) {
-      throw new Error('É necessário selecionar pelo menos 2 jogadores para o sorteio.');
+    if (!peladaId) {
+      throw new AppError('Pelada não informada para o sorteio.', 400);
     }
 
-    // 1. Buscar dados internos dos jogadores (com notas calculadas sigilosamente no backend)
-    const allSelectedPlayers = await this.playerService.getInternalPlayersByIds(playerIds);
+    if (!playerIds || !Array.isArray(playerIds) || playerIds.length < 2) {
+      throw new AppError('É necessário selecionar pelo menos 2 jogadores para o sorteio.', 400);
+    }
 
-    if (allSelectedPlayers.length !== playerIds.length) {
-      throw new Error('Um ou mais jogadores selecionados não foram encontrados no banco de dados.');
+    const uniqueIds = Array.from(new Set(playerIds));
+
+    // 1. Buscar dados internos dos jogadores da pelada
+    const allSelectedPlayers = await this.playerService.getInternalPlayersByIds(
+      peladaId,
+      uniqueIds,
+      currentUserId
+    );
+
+    if (allSelectedPlayers.length !== uniqueIds.length) {
+      throw new AppError(
+        'Um ou mais jogadores selecionados não pertencem a esta pelada ou não foram encontrados.',
+        400
+      );
     }
 
     const totalSelected = allSelectedPlayers.length;
 
     // 2. Separar Goleiros e Jogadores de Linha (respeitando escolha do dia se informada)
-    const customGkSet = dto.goalkeeperIds && dto.goalkeeperIds.length > 0 ? new Set(dto.goalkeeperIds) : null;
+    const customGkSet =
+      dto.goalkeeperIds && dto.goalkeeperIds.length > 0 ? new Set(dto.goalkeeperIds) : null;
 
     const goalkeepers = allSelectedPlayers
       .filter((p) => (customGkSet ? customGkSet.has(p.id) : p.position === 'GOALKEEPER'))
@@ -91,14 +89,12 @@ export class DrawService {
       }
     }
 
-    // Unir excedentes de goleiros aos jogadores de linha
     const availableFieldPlayers = [...fieldPlayers, ...extraGoalkeepers];
 
     // 4. Distribuir 100% dos jogadores entre os dois elencos (Time 1 e Time 2)
     const numGkA = gkA ? 1 : 0;
     const numGkB = gkB ? 1 : 0;
 
-    // Elenco total equilibrado em tamanho (ex: 14 atletas -> 7 para cada lado)
     const targetRosterA = Math.ceil(totalSelected / 2);
     const targetRosterB = totalSelected - targetRosterA;
 
@@ -114,7 +110,7 @@ export class DrawService {
       gkB?.overallRating ?? 0
     );
 
-    // 6. Montar os times públicos (SEM EXPOR AS NOTAS INDIVIDUAIS)
+    // 6. Montar os times públicos
     const publicGkA = this.toPublic(gkA);
     const publicGkB = this.toPublic(gkB);
     const publicTeamAField = teamAField.map((p) => this.toPublic(p)!);
@@ -156,11 +152,6 @@ export class DrawService {
     };
   }
 
-  /**
-   * Distribui os jogadores gerando múltiplos candidatos balanceados e selecionando
-   * estocasticamente entre as melhores soluções, garantindo alta variação entre sorteios
-   * sem perder o equilíbrio matemático de força.
-   */
   private balanceFieldPlayers(
     players: PlayerInternal[],
     slotsA: number,
@@ -193,7 +184,6 @@ export class DrawService {
     const ITERATIONS = 80;
 
     for (let iter = 0; iter < ITERATIONS; iter++) {
-      // 1. Embaralhamento com micro-jitter para jogadores parelhos
       const shuffledDraft = [...players].sort((a, b) => {
         const jitterA = a.overallRating + (Math.random() - 0.5) * 0.8;
         const jitterB = b.overallRating + (Math.random() - 0.5) * 0.8;
@@ -225,7 +215,6 @@ export class DrawService {
         }
       }
 
-      // 2. Otimizador de Trocas (Hill Climbing)
       let bestA = [...listA];
       let bestB = [...listB];
       let bestDelta = calculateDelta(bestA, bestB);
@@ -234,8 +223,12 @@ export class DrawService {
       while (improved) {
         improved = false;
 
-        const indicesA = Array.from({ length: bestA.length }, (_, i) => i).sort(() => Math.random() - 0.5);
-        const indicesB = Array.from({ length: bestB.length }, (_, i) => i).sort(() => Math.random() - 0.5);
+        const indicesA = Array.from({ length: bestA.length }, (_, i) => i).sort(
+          () => Math.random() - 0.5
+        );
+        const indicesB = Array.from({ length: bestB.length }, (_, i) => i).sort(
+          () => Math.random() - 0.5
+        );
 
         for (const i of indicesA) {
           for (const j of indicesB) {
@@ -287,15 +280,16 @@ export class DrawService {
     const tolerance = Math.min(minDelta + 0.8, 1.8);
     const topCandidates = candidatePool.filter((c) => c.delta <= tolerance);
 
-    const chosen = topCandidates.length > 0
-      ? topCandidates[Math.floor(Math.random() * topCandidates.length)]
-      : candidatePool[0] || {
-          teamAField: players.slice(0, slotsA),
-          teamBField: players.slice(slotsA),
-          scoreA: gkScoreA,
-          scoreB: gkScoreB,
-          delta: 0,
-        };
+    const chosen =
+      topCandidates.length > 0
+        ? topCandidates[Math.floor(Math.random() * topCandidates.length)]
+        : candidatePool[0] || {
+            teamAField: players.slice(0, slotsA),
+            teamBField: players.slice(slotsA),
+            scoreA: gkScoreA,
+            scoreB: gkScoreB,
+            delta: 0,
+          };
 
     return {
       teamAField: chosen.teamAField,

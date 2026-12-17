@@ -18,9 +18,9 @@ export const createApp = () => {
     })
   );
 
-  // Permite payloads de JSON com imagens em base64 (até 10mb)
-  app.use(express.json({ limit: '10mb' }));
-  app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+  // Permite payloads de JSON com imagem já comprimida no navegador (até 2mb)
+  app.use(express.json({ limit: '2mb' }));
+  app.use(express.urlencoded({ extended: true, limit: '2mb' }));
 
   // Rotas da API (suporta chamadas com prefixo /api ou diretamente)
   app.use('/api', appRouter);
