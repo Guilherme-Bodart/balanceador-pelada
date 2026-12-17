@@ -157,7 +157,7 @@ model Match {
   updatedAt         DateTime          @updatedAt
   attendances       MatchAttendance[]
 
-  @@map("matches")
+  @@map("pelada_matches")
 }
 
 model MatchAttendance {
@@ -176,5 +176,5 @@ model MatchAttendance {
   updatedAt         DateTime  @updatedAt
 
   @@unique([matchId, playerId])
-  @@map("match_attendances")
+  @@map("pelada_match_attendances")
 }

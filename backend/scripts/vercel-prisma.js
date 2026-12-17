@@ -28,15 +28,15 @@ function runMigrateDeploy() {
   };
 }
 
-async function resolveLegacyInitMigration() {
+async function resolveKnownFailedMigrations() {
   const { PrismaClient } = require('@prisma/client');
   const prisma = new PrismaClient();
   try {
     console.log(
-      '[vercel-prisma] Detectada migration antiga travada (20260723232653_init). Marcando como rolled back para destravar...'
+      '[vercel-prisma] Detectada migration travada (P3009). Marcando como rolled back para destravar...'
     );
     await prisma.$executeRawUnsafe(
-      `UPDATE "_prisma_migrations" SET "rolled_back_at" = NOW() WHERE "migration_name" = '20260723232653_init' AND "finished_at" IS NULL AND "rolled_back_at" IS NULL`
+      `UPDATE "_prisma_migrations" SET "rolled_back_at" = NOW() WHERE "migration_name" IN ('20260723232653_init', '20261217180000_matches_pix_whatsapp') AND "finished_at" IS NULL AND "rolled_back_at" IS NULL`
     );
   } finally {
     await prisma.$disconnect();
@@ -62,9 +62,10 @@ async function main() {
   if (
     attempt.status !== 0 &&
     attempt.output.includes('P3009') &&
-    attempt.output.includes('20260723232653_init')
+    (attempt.output.includes('20260723232653_init') ||
+      attempt.output.includes('20261217180000_matches_pix_whatsapp'))
   ) {
-    await resolveLegacyInitMigration();
+    await resolveKnownFailedMigrations();
     console.log('[vercel-prisma] Reexecutando prisma migrate deploy...');
     attempt = runMigrateDeploy();
   }
